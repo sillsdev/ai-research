@@ -1,0 +1,6 @@
+sources:
+  bt-checking-eval-data:
+    repo: https://github.com/sillsdev/bt-checking-eval-data
+    commit: f945acd1bd97bea81b432a5ae58b102278f66d72
+    visibility: private
+    recipe: published/2026-12-checker-notes-follow-on.yml

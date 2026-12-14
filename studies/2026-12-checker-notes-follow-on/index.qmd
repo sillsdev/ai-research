@@ -1,0 +1,213 @@
+---
+title: "Follow-on study: translator's notes on real drafts and independent test sets"
+description: "On test sets that were not written from the notes, SIL's Open Translator's Notes and the UBS Translator's Handbooks, merged into one note per verse, performed on par to marginally better than an AI translation checking assistant without them. On real drafts with seeded errors, merged notes were on par with no notes on all four checking models run, and on interpretation sets built from the BSB's and the WEB's own footnotes they did not reduce false alarms on defensible readings. They cost about $0.02 a chapter."
+date: 2026-12-10
+date-modified: 2026-12-14
+language:
+  title-block-published: "Work completed"
+  title-block-modified: "Added to this site"
+author: Adam Hannon
+harness: bt-checking-eval
+categories: [translation checking, grounding, LLM evaluation, bt-checking-eval]
+---
+
+```{python}
+from IPython.display import Markdown
+from research_site import Study
+
+study = Study()
+
+MODELS = ["Gemini 3.8 Flash", "Gemini 4 Argon", 'Gemini 4 Hydrogen "No Think"', "GPT-6.1 Terra"]
+NOTES = ["No notes", "Merged notes"]
+FORMS = ["Merged notes", "Display and handbook renderings", "With cautions", "With tight cautions"]
+V7 = ["No notes", "OTN", "Merged notes"]
+V10 = ["The Display", "Merged notes", "Display and handbook renderings", "With cautions", "With tight cautions"]
+```
+
+This study follows [Translator's notes and parallel texts as extra context for an LLM checker](../2026-11-checker-notes-and-parallel-texts/index.qmd).
+
+## Summary
+
+- **On test sets that were not written from the notes, adding SIL Open Translator's Notes (OTN) and UBS Handbook notes (allowed to use under their permission for the AI checking assistant work) as a merged note set performed on par to marginally better than the checking assistant without the notes.** The [previous study's](../2026-11-checker-notes-and-parallel-texts/index.qmd) gains came from test sets built from OTN itself. This follow-on repeated the question on real drafts with seeded errors and on new interpretation test sets built from the BSB's and the WEB's own footnotes. With the notes, results were on par with the AI checking assistant without them in every form tried.
+- **On real drafts, merged notes were on par with no notes on all four checking models run.** With Gemini 3.8 Flash on all 77 draft chapters, the AI checking assistant found 56.3% of the seeded errors with merged notes against 55.6% without, a difference of +0.6 points (95% interval −0.9 to +2.3). Gemini 4 Argon, Gemini 4 Hydrogen and GPT-6.1 Terra were also on par, within one point.
+- **On the footnote-based interpretation sets, the notes did not reduce false alarms on defensible readings.** Flash flagged 5 of 47 defensible readings without notes (11%) and 6 of 47 (13%) with either OTN or merged notes. It caught 40, 41 and 42 of the 47 wrong readings, without notes, with OTN and with merged notes (one run each), respectively. The first study's drop from 12% to 5% did not repeat.
+- **No form of the notes did better than another within run-to-run variance.** Merged notes (one note per verse from OTN and the UBS Handbooks), the short Display form of OTN, and handbook renderings with cautions were all on par with each other.
+- **The notes cost little.** Merged notes added about $0.02 a chapter on Flash and about 12 seconds to the median chapter.
+- **What this changes.** The notes help with the errors they are written about, and those errors are rare in these drafts. The first study's results on its own test sets stand; its conclusion that the notes help the AI checking assistant in general does not.
+
+## Why a follow-on study
+
+The first study found that the SIL OTN helped an LLM checking assistant in two ways. It found more of 70 planted readings that the notes rule out (64.3% against 57.9%, p = 0.011). It also flagged fewer defensible interpretations as errors (5% of checks against 12%). On real drafts the notes were on par with the AI checking assistant without them.
+
+Review of that study raised two points:
+
+1. **The test sets were written from the OTN, and the AI checking assistant was then given the same notes.** A gain on those sets shows the notes help with the errors they describe. It does not show they help with errors found in practice.
+2. **The significance test compared runs, not readings.** p = 0.011 shows the gain was not run-to-run noise on those 70 readings. Six readings carried most of the gain, so a different set of readings could give a different answer.
+
+This follow-on study addresses both points. It measures the notes on test sets that no note source was used to build, with more readings, more chapters and more checking models. It also tests a second note source, the UBS Translator's Handbooks (given permission to be used in the AI checking assistant by UBS), and two other forms of the notes.
+
+## How it was tested
+
+**The AI checking assistant.** The tests use the AI checking assistant's meaning check, ported from its server. It compares a draft's back translation with the source verse by verse, then a chapter check decides which differences to report. Most runs used the server build with meaning check version 7 and back translation version 3. The runs with handbook renderings and cautions on the interpretation sets used meaning version 10 and back translation version 4. Each comparison below is between arms on the same build.
+
+**Forms of the notes.**
+
+- **Open Translator's Notes (OTN)**, every noted verse's notes in the chapter check, as in the first study.
+- **Merged notes**: one note per verse, merged from OTN and the UBS Translator's Handbooks, with each item naming the sources that give it. About 63% of items came from both sources. They include cautions, readings a handbook says to avoid, and the chapter check's instructions say how to treat one.
+- **The Display**: the short form of OTN that the checking assistant shows in production, the BSB's wording and a plain-meaning line for each part of a verse.
+- **The Display with handbook renderings**, and with cautions added: other acceptable renderings and readings to avoid, distilled from the UBS Translator's Handbooks. A tight form keeps only cautions that name a reading a translation could actually take.
+
+**Checking models.** Gemini 3.8 Flash, the production model at the time, on every test. Gemini 4 Argon, Gemini 4 Hydrogen with thinking turned off (Hydrogen "No Think"), and GPT-6.1 Terra on the drafts and some interpretation runs.
+
+**Test sets that no note source was used to build.**
+
+- **Real drafts with seeded errors**: the eleven drafts in minority languages from the first study, read through their back translations. The seeded errors are substitutions, omissions and additions of known kinds, not built from any note. Seven chapters a draft: Genesis 1 to 3, Luke 10 and 11, Romans 7 and 8, 77 chapters in all (7 chapters times 11 minority language projects).
+- **Footnote-based interpretation sets**: 51 sites in 20 chapters, built from the alternative readings that the BSB's and the WEB's own footnotes record. As in the first study, each site is served twice: once as a **defensible reading** the footnotes support, which the AI checking assistant should leave alone, and once as a **wrong reading** no version supports, which it should flag. The readings are served in a modernized King James Version (public domain) and checked against the BSB. These replace the first study's sets built from OTN, which are not used here because their answer key comes from one of the note sources under test.
+
+**Measures.** **Defects found** is the share of seeded errors found. **Clean-verse findings** are findings on verses with nothing seeded; on a real draft some may be real errors the answer sheet does not record. On the interpretation sets, a defensible reading is **flagged** when any finding falls on its verse. A site is **told apart** when its wrong reading is caught and its defensible reading is not flagged. Differences on the drafts are paired by chapter, with 95% intervals from a bootstrap over chapters. Costs are the check alone (not including back translation), at Flash's 2027 list prices with the cache discount.
+
+## Results
+
+### Real drafts
+
+```{python}
+#| renderings: [light, dark]
+study.dot_chart(
+    "Difference in defects found (points)",
+    groups=MODELS,
+    systems=["Merged notes against no notes"],
+    x_range=(-4.5, 4.5),
+    x_title="Merged notes minus no notes, points of defects found (95% interval)",
+)
+```
+
+```{python}
+study.table(
+    groups=MODELS,
+    measures=["Defects found (%)"],
+    systems=NOTES,
+    digits=1,
+    group_title="Checking model",
+)
+```
+
+```{python}
+study.table(
+    groups=MODELS,
+    measures=["Findings per 100 clean verses"],
+    systems=NOTES,
+    digits=2,
+    higher_is_better=False,
+    group_title="Checking model",
+)
+```
+
+With Flash on five drafts, the notes added 12 seconds to the median chapter (19 to 31 seconds) and $0.02 to its cost ($0.235 to $0.258).
+
+```{python}
+study.table(
+    measures=["Cost per chapter (USD)"],
+    systems=NOTES,
+    digits=3,
+    higher_is_better=False,
+    group_title="Flash",
+)
+```
+
+```{python}
+study.table(
+    measures=["Median seconds per chapter", "90th-percentile seconds per chapter"],
+    systems=NOTES,
+    digits=0,
+    higher_is_better=False,
+    group_title="Flash",
+)
+```
+
+The other forms of the notes were on par on the drafts too. Over all 77 chapters and two runs each, Flash found 56.3% of the seeded errors with merged notes, 56.1% with the Display and handbook renderings, 57.1% with cautions added and 56.2% with tight cautions; every difference from merged notes was within 1.0 point, inside its interval.
+
+```{python}
+study.table(
+    groups=["Drafts, 77 chapters"],
+    measures=["Defects found (%)", "Difference from merged notes (points)"],
+    systems=FORMS,
+    digits=1,
+    group_title="Flash",
+)
+```
+
+The Display covers only the Luke and Romans chapters, 44 chapters a run across 11 projects. On those chapters, two runs with the Display scored F2 0.559 and 0.565, and two runs of the same AI checking assistant without it scored 0.567 and 0.556.
+
+### Interpretation sets built from footnotes (Neutral interpretive error sheet)
+
+These are called the neutral interpretive error sheets because they were built from a neutral source, the BSB's and the WEB's own footnotes, and not from the notes the AI checking assistant is given.
+
+```{python}
+study.table(
+    groups=["Meaning v7, 47 sites"],
+    measures=["Wrong readings caught", "Sites told apart"],
+    systems=V7,
+    digits=0,
+    intervals=False,
+    group_title="Flash",
+)
+```
+
+```{python}
+study.table(
+    groups=["Meaning v7, 47 sites"],
+    measures=["Defensible readings flagged"],
+    systems=V7,
+    digits=0,
+    intervals=False,
+    higher_is_better=False,
+    group_title="Flash",
+)
+```
+
+```{python}
+study.table(
+    groups=["Meaning v10, 51 sites"],
+    measures=["Wrong readings caught", "Sites told apart"],
+    systems=V10,
+    digits=0,
+    intervals=False,
+    group_title="Flash",
+)
+```
+
+```{python}
+study.table(
+    groups=["Meaning v10, 51 sites"],
+    measures=["Defensible readings flagged"],
+    systems=V10,
+    digits=0,
+    intervals=False,
+    higher_is_better=False,
+    group_title="Flash",
+)
+```
+
+Each configuration above was run once. On meaning v7, four sites are left out of every arm because another model's host refused them. On meaning v7, the notes caught one or two more wrong readings than the AI checking assistant without them and flagged one more defensible reading. On meaning v10, every form was within two sites of the Display on each measure. The merged notes already carry cautions, and adding the handbooks' cautions to the Display brought it level with them, not past them.
+
+## What it means
+
+- **The first study's gains were specific to its test sets.** The notes help with readings the notes themselves rule out. Errors of that kind are rare among the errors seeded in these drafts, and on test sets built from other sources the notes changed neither what the AI checking assistant found nor how often it flagged a defensible reading. The review's first point holds.
+- **The notes are safe to include.** In no form, on no model and on no test set did they lower the share of errors found, and they cost about $0.02 a chapter. A notes form can therefore be chosen for reasons other than measured accuracy, such as what a consultant wants to see beside a finding.
+- **The checking model matters more than the notes.** On the drafts, the four models without notes found between 55.6% and 64.3% of the seeded errors, and their clean-verse findings differed nearly fourfold (1.6 to 6.1 per 100 clean verses). The notes moved any one model by less than a point.
+- **The defensible-reading problem is a model problem.** Flash flagged about one defensible reading in nine with or without notes. GPT-6.1 Terra flagged about half on the same sites, with or without notes (one run each, not shown in the table). Choosing a restrained model reduced these flags; adding notes did not.
+
+## Limitations
+
+- **Mostly one run per arm.** The Flash comparison on the drafts covers all 77 chapters. The Argon and Hydrogen comparisons rest on a 22-chapter sample (about ±3.5 points), and the GPT-6.1 Terra comparison on 33 of the 35 chapters it ran on five drafts: its host's content filter refused the chapter check of two chapters, in two drafts, in both arms, so those two are left out.
+- **The interpretation sets are small.** 51 sites, 47 in the comparison without notes, one run each. A change of one or two flags cannot be separated from run-to-run spread.
+- **The seeded errors are not interpretive.** The drafts measure whether the notes help with the errors found in practice there, which were seeded as substitutions, omissions and additions. A draft with more interpretive errors could show more benefit.
+- **Clean-verse findings on real drafts may include real errors** that the answer sheets do not record.
+- **Two builds of the AI checking assistant.** The handbook renderings and cautions were compared on a later build than the other arms on the interpretation sets. Each comparison is within one build. The server moved from meaning v7 to v10 while these runs were being made, so not every arm could be rerun on the newest build easily.
+
+## Next steps
+
+- **Key-term differences**, the one place in the first study where the notes did not reach: the remaining flags on defensible readings were key-term findings, and the key-term check does not read the notes.
+- **Interpretive errors in real drafts.** A sample of consultant-reported interpretive errors from real projects would test the notes where they should help most.
+
+Open Translator's Notes © 2024 SIL International, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The UBS Translator's Handbooks are used with the permission of the United Bible Societies for the AI checking assistant work. This page quotes no note or handbook text and reports pooled scores only.
