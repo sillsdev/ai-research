@@ -354,10 +354,18 @@ class Study:
             lines.append("| " + " | ".join([system] + cells) + " |")
         return Markdown("\n".join(lines))
 
-    def scatter_chart(self, group: str, x_measure: str, y_measure: str, systems: list[str] | None = None) -> None:
+    def scatter_chart(
+        self,
+        group: str,
+        x_measure: str,
+        y_measure: str,
+        systems: list[str] | None = None,
+        highlight: list[str] | None = None,
+    ) -> None:
         """A point per system, at its `x_measure` and `y_measure` values for one group.
 
-        A dashed least-squares line shows the trend. Displays a light and a dark rendering.
+        A dashed least-squares line shows the trend. Systems in `highlight` get the second series
+        color and a legend entry, to set apart points unlike the rest. Displays a light and a dark rendering.
         """
         rows = self._select([group], [x_measure, y_measure], systems)
         wide = rows.pivot_table(index="system", columns="measure", values="value", sort=False)
@@ -365,16 +373,25 @@ class Study:
         line_x = [wide[x_measure].min(), wide[x_measure].max()]
         line_y = [slope * x + intercept for x in line_x]
         for theme in (Theme("light"), Theme("dark")):
-            figure = go.Figure(
-                go.Scatter(
-                    x=wide[x_measure],
-                    y=wide[y_measure],
-                    mode="markers",
-                    marker=dict(size=11, color=theme.series[0], line=dict(width=2, color=theme.surface)),
-                    text=wide.index,
-                    hovertemplate=f"<b>%{{text}}</b><br>{x_measure} %{{x}}<br>{y_measure} %{{y}}<extra></extra>",
+            figure = go.Figure()
+            highlighted = wide.index.isin(highlight or [])
+            for points, color, name in (
+                (wide[~highlighted], theme.series[0], "Other systems"),
+                (wide[highlighted], theme.series[1], ", ".join(highlight or [])),
+            ):
+                if points.empty:
+                    continue
+                figure.add_trace(
+                    go.Scatter(
+                        x=points[x_measure],
+                        y=points[y_measure],
+                        mode="markers",
+                        name=name,
+                        marker=dict(size=11, color=color, line=dict(width=2, color=theme.surface)),
+                        text=points.index,
+                        hovertemplate=f"<b>%{{text}}</b><br>{x_measure} %{{x}}<br>{y_measure} %{{y}}<extra></extra>",
+                    )
                 )
-            )
             figure.add_trace(
                 go.Scatter(
                     x=line_x,
@@ -382,6 +399,7 @@ class Study:
                     mode="lines",
                     line=dict(color=theme.muted, width=1.5, dash="dash"),
                     hoverinfo="skip",
+                    showlegend=False,
                 )
             )
             figure.update_layout(
@@ -390,9 +408,10 @@ class Study:
                 plot_bgcolor=theme.surface,
                 font=dict(color=theme.text, size=13, family="Source Sans 3, sans-serif"),
                 height=340,
-                margin=dict(l=10, r=10, t=10, b=50),
+                margin=dict(l=10, r=10, t=40 if highlight else 10, b=50),
                 hoverlabel=dict(bgcolor=theme.surface, font=dict(color=theme.text)),
-                showlegend=False,
+                showlegend=bool(highlight),
+                legend=dict(orientation="h", x=0, y=1.02, yanchor="bottom", font=dict(color=theme.muted)),
             )
             for axis, title in ((figure.update_xaxes, x_measure), (figure.update_yaxes, y_measure)):
                 axis(

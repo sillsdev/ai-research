@@ -1,6 +1,6 @@
 ---
-title: "How speech-recognition noise affects translation"
-description: "Less transcription noise loosely correlates with better alignment scores and better translation scores."
+title: "How speech-recognition noise relates to translation scores"
+description: "Less transcription noise loosely correlates with better translation scores; its relation to alignment scores is weak."
 date: 2026-11-17
 author: Laura Burdick
 harness: none
@@ -14,13 +14,24 @@ study = Study()
 MATTHEW = "Test on Matthew 11–16"
 MEASURES = ["chrF3", "BLEU", "CER (%)", "Alignment score"]
 DIGITS = {"chrF3": 1, "BLEU": 1, "CER (%)": 2, "Alignment score": 3}
+COMBINED = "Combined transcript"
+
+import pandas as pd
+
+wide = pd.read_csv("data/metrics.csv").pivot(index="system", columns="measure", values="value")
+
+
+def rank_correlation(measure: str, without: str | None = None) -> str:
+    """Spearman correlation of CER with `measure`, ties ranked by their average."""
+    ranks = wide.drop(index=without or []).rank()
+    return f"{ranks['CER (%)'].corr(ranks[measure]):.2f}".replace("-", "−")
 ```
 
 ## Summary
 
-- We fine-tune NLLB on text transcribed by ten versions of one ASR model, trained for different numbers of epochs, plus one combined transcript, and measure how the transcript's character error rate (CER) relates to chrF3 and alignment scores.
+- We fine-tune NLLB on text transcribed by ten versions of one automatic speech recognition (ASR) model, trained for different numbers of epochs, plus one combined transcript, and measure how the transcript's character error rate (CER) relates to chrF3 and alignment scores.
 - The combined transcript has the lowest CER and the highest translation scores.
-- Less transcription noise loosely correlates with better alignment scores and better translation scores.
+- Less transcription noise loosely correlates with better translation scores. Among the ten ASR versions, alignment scores show no clear relation to transcription noise.
 
 ## The question
 
@@ -28,23 +39,25 @@ Oral Bible translation (OBT) teams record translations as audio. To create an AI
 
 ## How it was tested
 
-The ASR model is [Wav2Vec2-BERT 2.0](https://huggingface.co/facebook/w2v-bert-2.0). It was fine-tuned on the audio of Matthew 1–10 ten separate times, each a complete training run with a different number of epochs (10, 12, 15, 18, 21, 25, 30, 35, 40 and 50), and each version was used to transcribe the audio of a whole NT.
+The ASR model is [w2v-BERT 2.0](https://huggingface.co/facebook/w2v-bert-2.0). It was fine-tuned on the audio of Matthew 1–10 ten separate times, each a complete training run with a different number of epochs (10, 12, 15, 18, 21, 25, 30, 35, 40 and 50), and each version was used to transcribe the audio of a whole New Testament. These transcripts are the training text for NLLB.
 
-A combined transcript was made by prompting an LLM, [OpenAI gpt-4o-mini](https://platform.openai.com/docs/models/gpt-4o-mini), with the ten transcripts of each audio file and asking it to choose the most likely correct text.
+The audio is in 1,064 files, each one part of a passage and typically under a minute long (median about 45 seconds, estimated from transcript length).
+
+A combined transcript was made by prompting an LLM, [OpenAI gpt-4o-mini](https://platform.openai.com/docs/models/gpt-4o-mini), separately for each audio file. Each prompt gave the ten ASR versions' transcripts of that file and asked the model to merge them into a single transcription "based on the best of each". The model could mix words from different versions rather than pick one. The prompt is in the [appendix](#appendix-combination-prompt).
 
 NLLB was fine-tuned for each of the eleven transcripts.
 
 Four measures are reported for each transcript:
 
 - **chrF3** and **BLEU**: scores of the fine-tuned model's drafts on the test set.
-- **CER (%)**: the overall character error rate of the ASR model that produced the transcript.
+- **CER (%)**: the character error rate of the ASR version that produced the transcript, measured on 35 held-out segments of Matthew 1–10 (a random 10% of the ASR training data). It is computed on the raw text, so differences in case and punctuation count as errors.
 - **Alignment score**: how well the transcript's words align with the source Bible, using word alignments from eflomal. Higher is better.
 
-We trained on the NT without Matthew 11–16, as transcribed by that run's ASR model, and tested on Matthew 11–16. The model's drafts are scored at passage level, against 17 passages of human transcriptions of the audio.
+We trained on the New Testament without Matthew 11–16, as transcribed by that run's ASR model, and tested on Matthew 11–16. The model's drafts are scored at passage level, against 17 passages of human transcriptions of the audio.
 
 ## Results
 
-In each scatterplot, a point is one transcript, and the dashed line is the least-squares line of best fit through the eleven points. It shows the direction of the trend, not a precise effect: it has no interval, and each point is a single run.
+In each scatterplot, a point is one transcript, and the dashed line is the least-squares line of best fit through the eleven points. It shows the direction of the trend, not a precise effect: it has no interval, and each point is a single run. The combined transcript, in orange, lies far from the ten ASR versions and pulls the line toward it.
 
 ```{=html}
 <style>table { margin-top: 1.5rem; }</style>
@@ -52,12 +65,12 @@ In each scatterplot, a point is one transcript, and the dashed line is the least
 
 ```{python}
 #| renderings: [light, dark]
-study.scatter_chart(MATTHEW, "CER (%)", "chrF3")
+study.scatter_chart(MATTHEW, "CER (%)", "chrF3", highlight=[COMBINED])
 ```
 
 ```{python}
 #| renderings: [light, dark]
-study.scatter_chart(MATTHEW, "CER (%)", "Alignment score")
+study.scatter_chart(MATTHEW, "CER (%)", "Alignment score", highlight=[COMBINED])
 ```
 
 ```{python}
@@ -66,13 +79,16 @@ study.results_table(MATTHEW, MEASURES, digits=DIGITS)
 
 ### What the results show
 
-- **The combined transcript is best.** The best single ASR version (ASR - 40 epochs) is 2.1 chrF3 points lower and 0.7 CER points higher.
-- **Less transcription noise loosely correlates with better translation scores.** The rank correlation between CER and chrF3 is −0.74 (−0.67 for BLEU).
-- **Less transcription noise loosely correlates with better alignment scores.** Transcripts with a higher alignment score tend to have a lower CER; the rank correlation is −0.46. This is not as strong a correlation as between CER and chrF3.
+- **The combined transcript scores highest on every measure.** The best single ASR version (ASR, 40 epochs) is 2.1 chrF3 points lower and 0.7 CER points higher, a gap right at the high end of the noise level of a single run.
+- **Less transcription noise loosely correlates with better translation scores.** The rank correlation between CER and chrF3 is `{python} rank_correlation("chrF3")` (`{python} rank_correlation("BLEU")` for BLEU). Without the combined transcript, the CER–chrF3 correlation is `{python} rank_correlation("chrF3", COMBINED)`.
+- **Alignment scores show no clear relation to CER among the ten ASR versions.** Across all eleven transcripts the rank correlation between CER and alignment score is `{python} rank_correlation("Alignment score")`, but without the combined transcript it is `{python} rank_correlation("Alignment score", COMBINED)`.
 
 ## Limitations
 
-- **One run per transcript and no intervals.** Differences of a point or two are within noise.
+- **One run per transcript and no intervals.** Differences of a point or two are within noise. Eight of the ten ASR versions score between 63.3 and 64.4 chrF3, so with one run each, we can't tell whether 21 epochs (61.0 chrF3) is really worse or just lower by chance. CER (6.18% to 8.06%) also comes from a single ASR training run per setting, so the points could move on both axes.
+- **Follow-up: repeated runs.** Two sources of variation need error bars:
+  - *NLLB fine-tuning on a fixed transcript.* This is cheap to repeat. Running 3 to 5 seeds on the combined transcript and on the best single version would show whether the 2.1 chrF3 gap between them is more than noise.
+  - *ASR training.* Instead of repeating all ten epoch settings, running 3 to 5 ASR seeds at a few epoch levels (e.g. 10, 25 and 50), with NLLB repeated on each transcript, would give intervals on CER, on the translation scores and on the rank correlation.
 - **Eleven transcripts, one language, one model.** The correlations only come from eleven points.
 - **Ten versions of one ASR model.** They share a model and training data and differ in training length, so they are less independent than ten different models would be.
 
@@ -85,3 +101,16 @@ study.provenance()
 ```
 
 This page's data is in [`data/metrics.csv`](data/metrics.csv).
+
+## Appendix: combination prompt {#appendix-combination-prompt}
+
+Sent to gpt-4o-mini once per audio file, as a single user message with temperature 0.2. `{name}` and `{text}` are each ASR version's name and transcript, one line per version. If a request failed three times, the first non-empty transcript was used instead.
+
+```text
+Here I have transcriptions from different ASR models. Can you combine them into a single good one, based on the best of each?
+
+Model {name}: {text}
+...
+
+Return only the combined transcription, with no other text or explanation.
+```
