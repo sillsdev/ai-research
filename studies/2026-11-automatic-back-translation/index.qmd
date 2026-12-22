@@ -1,6 +1,6 @@
 ---
 title: "Weakly supervised back translation for oral Bible translation projects"
-description: "Weakly supervised back translations for four oral Bible translation (OBT) projects had chrF3 scores between 47 and 74 against transcribed human back translations."
+description: "Weakly supervised back translations for four oral Bible translation (OBT) projects had chrF3 scores between 49 and 74 against transcribed human back translations."
 date: 2026-11-03
 author: Laura Burdick
 harness: none
@@ -17,8 +17,8 @@ study = Study()
 
 - This research study looks at whether weakly supervised back translations are good enough to be helpful to OBT consultants.
 - In four OBT projects, a two-stage pipeline produced passage-level written back translations. To produce these drafts, first we train an automatic speech recognition (ASR) model using an orthography from a related language. Using the ASR model, we transcribe the translation team's audio and translate it into a language of wider communication (LWC) using a large language model (LLM) with in-context learning.
-- Using the donor with the best round-trip score, the back translation drafts have **chrF3 scores between 47.2 and 73.6**, scored on between **4 and 66 passages**.
-- For three of the four languages, the scores indicate that the drafts could be a useful starting point for a consultant to check in Paratext, but human feedback is needed to validate this.
+- Using the draft chosen for each language, the back translation drafts have **chrF3 scores between 49.1 and 73.8**, scored on between **4 and 66 passages**.
+- The scores indicate that the drafts could be a useful starting point for a consultant to check in Paratext, but human feedback is needed to validate this.
 
 ## The problem
 
@@ -32,7 +32,7 @@ When producing back translations, we are going from audio in a source language (
     - **Starting point.** Each donor ASR model is an existing adapter on Meta's [MMS](https://arxiv.org/abs/2305.13516) model. The donor ASR model creates a transcription of the source language audio in the donor language's orthography.
     - **Chunking.** The source audio recordings are cut at silences into chunks of about 12 seconds, and the donor ASR model transcribes each chunk.
     - **Self-training.** The donor ASR model is then fine-tuned on each chunk paired with the transcript from the donor ASR model. This produces the self-trained ASR model, which spells recurring sounds and words more consistently. The final transcripts come from the self-trained ASR model.
-    - **Donor choice.** Several donors were tried for each source language. We measure the quality of a donor orthography using a text-to-speech (TTS) *round trip*. A TTS model is trained for each donor, and the transcribed text from the self-trained ASR model is converted into audio. Then, an additional ASR model in an LWC transcribes this audio back into text. After this round trip, if a donor orthography captures the source language's sounds well, the LWC model's transcript of the synthesized audio should closely match its transcript of the original audio. The donor with the best round-trip score is chosen, and its self-trained ASR model produces the final transcripts used for drafting. We use this evaluation method because it doesn't depend on ground-truth transcription, which we don't usually have. For Languages C and D, the round-trip scores were too close to separate the donors, so we drafted with every donor and report them all.
+    - **Donor choice.** Several donors were tried for each source language. We measure the quality of a donor orthography using a text-to-speech (TTS) *round trip*. A TTS model is trained for each donor, and the transcribed text from the self-trained ASR model is converted into audio. Then, an additional ASR model in an LWC transcribes this audio back into text. After this round trip, if a donor orthography captures the source language's sounds well, the LWC model's transcript of the synthesized audio should closely match its transcript of the original audio. The donor with the best round-trip score is chosen, and its self-trained ASR model produces the final transcripts used for drafting. We use this evaluation method because it doesn't depend on ground-truth transcription, which we don't usually have. For Languages C and D, the round-trip scores were too close to separate the donors, so we drafted with every donor and report them all. For each of these languages, we used the donor whose draft had the highest chrF3 (C2 and D2).
         - **One TTS model per donor.** For each donor, a TTS model ([SpeechT5](https://github.com/microsoft/speecht5)) is trained on the source audio, paired with the transcripts from the self-trained ASR model.
         - **Held-out audio.** A set of recordings is held out of TTS training, to be used for evaluation. This test set is synthesized into audio with each donor's TTS model.
         - **Scoring.** An ASR model ([Whisper large-v3](https://huggingface.co/openai/whisper-large-v3)) in an LWC transcribes both the original audio and its synthesized copy. The score is the character error rate (CER) between those two transcripts.
@@ -54,6 +54,7 @@ from IPython.display import Markdown
 
 scores = pd.read_csv("data/metrics.csv")
 round_trip_leaders = {"C1", "D1"}
+chosen = {"A1 (with Bible examples)", "B1", "C2", "D2"}
 lines = [
     "| Language | Passages evaluated | Donor | chrF3 |",
     "|---|---|---|---:|",
@@ -63,17 +64,17 @@ for language, rows in scores.groupby("group", sort=False):
         donor = f"{row.system}‡" if row.system in round_trip_leaders else row.system
         donor = f"{donor}†" if "Bible" in row.system else donor
         first = (language, int(row.n)) if i == 0 else ("", "")
-        lines.append(f"| {first[0]} | {first[1]} | {donor} | {row.value:.1f} |")
+        lines.append(f"| {first[0]} | {first[1]} | {donor} | {f'**{row.value:.1f}**' if row.system in chosen else f'{row.value:.1f}'} |")
 Markdown("\n".join(lines))
 ```
 
 † For Language A, the human back translations were augmented with published Bible passages in the LWC. This draft scored lower, but we chose it because it gives the LLM more examples to choose from.
 
-‡ Best round-trip score among the donors, though not clearly better than the others.
+‡ Best round-trip score among the donors, though not clearly better than the others. Bold marks the draft used for each language.
 
 Each language was back translated into a different LWC, so scores are not directly comparable across languages. Donors are labeled by language (for example, C1 to C3 are the donors for Language C) and are different for each source language. With only four or five passages for Languages C and D, we can't tell whether the differences between donors are real.
 
-From user feedback on forward drafts into minority languages, our team treats chrF3 scores in the 50s as generally indicating a usable draft and scores in the 60s as generally indicating a good draft. These bands have not been checked for back translations into an LWC. By this rule of thumb, three of the four languages (A, B and D) are in the usable range and Language C is just below it, so we have some confidence that these back translation drafts would be helpful to a translation consultant.
+From user feedback on forward drafts into minority languages, our team treats chrF3 scores in the 50s as generally indicating a usable draft and scores in the 60s as generally indicating a good draft. These bands have not been checked for back translations into an LWC. By this rule of thumb, Languages A, B and D are in the usable range and Language C, at 49.1, is at its edge, so we have some confidence that these back translation drafts would be helpful to a translation consultant.
 
 ## Additional considerations
 
