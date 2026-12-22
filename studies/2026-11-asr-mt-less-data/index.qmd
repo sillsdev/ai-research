@@ -19,7 +19,7 @@ study = Study()
 - With ten chapters of human transcription (in Matthew) and a completed translation of Matthew, the pipeline drafts several chapters in Matthew with a passage-level chrf3 score of 64.0.
 - Adding books gives a small rise, within what one run on 17 passages can show. Matthew, Mark, and Acts reach **65.6**, and the New Testament except Luke gets **66.7**.
 - Mark alone (63.6) is nearly as good as Matthew alone, while Acts alone (60.6) and Romans alone (56.3) are clearly lower.
-- **Conclusion:** AI drafting is viable for OBT projects even at an early stage, with one gospel translated.
+- **Conclusion:** chrF3 near 64 with one gospel translated suggests AI drafting could be useful for OBT projects even at an early stage; whether teams find these drafts useful was not measured.
 
 ## The question
 
@@ -56,7 +56,7 @@ study.dot_chart(
 
 - **One run and 17 passages per setting.** There are no confidence intervals and no repeated runs, so small differences between settings are not established.
 - **One language pair and one test passage range.** The results describe one project's language, tested on Matthew 11-16. Another language, or the Old Testament, may behave differently.
-- More human feedback is needed to tell if this would be useful to a translation team.
+- **A score is not a judgment of quality.** Whether a chrF3 of 64 to 67 makes a draft useful to a translation team was not measured here.
 
 ## Reproducing this
 
