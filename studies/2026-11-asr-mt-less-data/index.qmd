@@ -59,12 +59,12 @@ study.table(digits=1, intervals=False, measure_column=False, group_title="MT tra
 ## Limitations
 
 - **One run and 17 passages per setting.** There are no confidence intervals and no repeated runs, so small differences between settings are not established.
-- **One language pair and one test passage range.** The results describe one project's language, tested on Matthew 11-16. Because the test passages are from a gospel, gospel training data is likely favoured over Acts and the epistles. Another language, or the Old Testament, may behave differently.
-- **A score is not a judgment of quality.** Whether a chrF3 of 64 to 67 makes a draft useful to a translation team was not measured here.
+- **One language pair and one test passage range.** The results describe one project's language, tested on Matthew 11-16. Because the test passages are from Matthew, training data from another gospel is more relevant than training data from Acts or the epistles. Another language, or the Old Testament, may behave differently.
+- **A score is not a judgment of quality.** Whether a chrF3 score of 64 to 67 makes a draft useful to a translation team was not measured here.
 
 ## Next steps
 
-- **Score a whole New Testament draft.** Producing a whole New Testament from little data is the end goal, so a follow-up should score drafts of every book, varying the training data and leaving each run's training chapters out of the scoring. This needs a project with a complete New Testament to score against.
+- **Score a whole New Testament draft.** Producing a whole New Testament from little data is the end goal, so a follow-up should score drafts of every book, varying the training data. This needs a project with a complete New Testament to score against.
 
 ## Reproducing this
 
