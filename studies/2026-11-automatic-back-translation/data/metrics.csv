@@ -1,5 +1,6 @@
 system,group,measure,value,lower,upper,n,source,file
-A1,Language A,chrF3,54.3,,,12,results,scores.tsv
+A1 (human examples),Language A,chrF3,57.1,,,12,results,scores.tsv
+A1 (with Bible examples),Language A,chrF3,54.3,,,12,results,scores.tsv
 B1,Language B,chrF3,65.5,,,66,results,scores.tsv
 C1,Language C,chrF3,47.2,,,5,results,scores.tsv
 C2,Language C,chrF3,49.1,,,5,results,scores.tsv

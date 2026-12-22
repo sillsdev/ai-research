@@ -1,5 +1,6 @@
 language	donor	chrF3	passages
-Language A	A1	54.3	12
+Language A	A1 (human examples)	57.1	12
+Language A	A1 (with Bible examples)	54.3	12
 Language B	B1	65.5	66
 Language C	C1	47.2	5
 Language C	C2	49.1	5
