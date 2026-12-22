@@ -103,7 +103,6 @@ k=50,Language D,BLEU,19.0,,,12,results,k-sweep.tsv
 "NLLB, real verse segmentation",Language D,BLEU,33.94,,,,results,real-verse-alignment.tsv
 "NLLB, noisy verse segmentation",Language E,BLEU,3.22,,,,results,real-verse-alignment.tsv
 "NLLB, real verse segmentation",Language E,BLEU,19.87,,,,results,real-verse-alignment.tsv
-ASR,A,CER,5.5,,,,results,asr.tsv
 ASR,B,CER,11.0,,,,results,asr.tsv
 ASR,C,CER,1.9,,,,results,asr.tsv
 ASR,D,CER,2.7,,,,results,asr.tsv

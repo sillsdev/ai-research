@@ -55,7 +55,7 @@ Before translating, we must convert the audio data to text using an ASR model. W
 - **Sister-language orthography (Languages F and G).** These languages have no transcription accurate enough to train an ASR model. Instead of doing standard ASR, we use the sister-language orthography method to train an ASR model. [This research study](../2026-11-automatic-back-translation/index.qmd) describes this method in more detail.
 - **Cleaned transcript (Language F, second variant).** Language F has a written transcript of Mark, but it matches the audio poorly. An ASR model is trained on a cleaned version of that transcript. **TODO Ben: how was the transcript cleaned?**
 
-The following table shows the training data and the CER for each ASR model. CER is the character error rate against the human text, micro-averaged over all passages and normalized, except Language A's, which is unnormalized and measured on a random 10% held-out split.
+The following table shows the training data and the CER for each ASR model. CER is the character error rate against the human text, micro-averaged over all passages and normalized.
 
 ```{python}
 #| echo: false
@@ -94,7 +94,7 @@ Examples are chosen by text similarity (TF-IDF) with a coverage-aware step that 
 
 Each method drafts from the team's source text, a published Bible in a language of wider communication, into the OBT language. Each method's draft of every held-out passage is scored against the human translation with **chrF3**.
 
-No verse from a test chapter appears in any ICL example pool. NLLB is fine-tuned on the same verses as the verse-level example pool. For Language C, the test chapters were part of the ASR training data, but the translation methods never see their text.
+No verse from a test chapter appears in any ICL example pool. NLLB is fine-tuned on the same verses as the verse-level example pool. For Languages A and C, the test chapters were part of the ASR training data, but the translation methods never see their text.
 
 ```{python}
 #| echo: false

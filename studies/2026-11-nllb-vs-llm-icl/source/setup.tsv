@@ -1,5 +1,5 @@
 language	test_chapters	asr_overlap	nllb_verses	passage_pool	verse_pool	ref_words_in_training
-A	Matthew 13–16	no	9100	466	9100	
+A	Matthew 13–16	yes, all	9100	466	9100	
 B	Luke 21–24	no	3591	258	3591	
 C	12 Exodus chapters	yes, all	9826	60	9826	
 D	Luke 13–24	no	5498	208	5498	
