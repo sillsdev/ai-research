@@ -25,7 +25,7 @@ Verse-level ICL,Language F (sister-language orthography),chrF3,53.57,,,18,result
 Hybrid ICL,Language F (sister-language orthography),chrF3,47.8,,,18,results,scores.tsv
 NLLB,Language F (cleaned transcript),chrF3,53.79,,,18,results,scores.tsv
 Passage-level ICL,Language F (cleaned transcript),chrF3,61.38,,,18,results,scores.tsv
-Verse-level ICL,Language F (cleaned transcript),chrF3,39.08,,,18,results,scores.tsv
+Verse-level ICL,Language F (cleaned transcript),chrF3,60.57,,,18,results,scores.tsv
 Hybrid ICL,Language F (cleaned transcript),chrF3,58.62,,,18,results,scores.tsv
 NLLB,Language G,chrF3,36.57,,,34,results,scores.tsv
 Passage-level ICL,Language G,chrF3,31.67,,,34,results,scores.tsv
@@ -57,7 +57,7 @@ Verse-level ICL,Language F (sister-language orthography),BLEU,9.46,,,18,results,
 Hybrid ICL,Language F (sister-language orthography),BLEU,4.99,,,18,results,scores.tsv
 NLLB,Language F (cleaned transcript),BLEU,12.87,,,18,results,scores.tsv
 Passage-level ICL,Language F (cleaned transcript),BLEU,19.73,,,18,results,scores.tsv
-Verse-level ICL,Language F (cleaned transcript),BLEU,2.96,,,18,results,scores.tsv
+Verse-level ICL,Language F (cleaned transcript),BLEU,18.34,,,18,results,scores.tsv
 Hybrid ICL,Language F (cleaned transcript),BLEU,17.46,,,18,results,scores.tsv
 NLLB,Language G,BLEU,0.46,,,34,results,scores.tsv
 Passage-level ICL,Language G,BLEU,0.29,,,34,results,scores.tsv
@@ -103,3 +103,39 @@ k=50,Language D,BLEU,19.0,,,12,results,k-sweep.tsv
 "NLLB, real verse segmentation",Language D,BLEU,33.94,,,,results,real-verse-alignment.tsv
 "NLLB, noisy verse segmentation",Language E,BLEU,3.22,,,,results,real-verse-alignment.tsv
 "NLLB, real verse segmentation",Language E,BLEU,19.87,,,,results,real-verse-alignment.tsv
+ASR,A,CER,5.5,,,,results,asr.tsv
+ASR,B,CER,11.0,,,,results,asr.tsv
+ASR,C,CER,1.9,,,,results,asr.tsv
+ASR,D,CER,2.7,,,,results,asr.tsv
+ASR,E,CER,5.3,,,,results,asr.tsv
+ASR,"F, sister-language orthography",CER,9.4,,,,results,asr.tsv
+ASR,"F, cleaned transcript",CER,5.8,,,,results,asr.tsv
+ASR,"F, cleaned transcript",Training clips,407.0,,,,results,asr.tsv
+Verse-level ICL,Language A,Calls that reasoned (%),16.6,,,241,results,reasoning.tsv
+Setup,A,NLLB training verses,9100.0,,,,results,setup.tsv
+Setup,B,NLLB training verses,3591.0,,,,results,setup.tsv
+Setup,C,NLLB training verses,9826.0,,,,results,setup.tsv
+Setup,D,NLLB training verses,5498.0,,,,results,setup.tsv
+Setup,E,NLLB training verses,5255.0,,,,results,setup.tsv
+Setup,"F, sister-language orthography",NLLB training verses,7279.0,,,,results,setup.tsv
+Setup,"F, cleaned transcript",NLLB training verses,6823.0,,,,results,setup.tsv
+Setup,"G, sister-language orthography",NLLB training verses,2601.0,,,,results,setup.tsv
+Setup,A,Passage example pool,466.0,,,,results,setup.tsv
+Setup,B,Passage example pool,258.0,,,,results,setup.tsv
+Setup,C,Passage example pool,60.0,,,,results,setup.tsv
+Setup,D,Passage example pool,208.0,,,,results,setup.tsv
+Setup,E,Passage example pool,208.0,,,,results,setup.tsv
+Setup,"F, sister-language orthography",Passage example pool,506.0,,,,results,setup.tsv
+Setup,"F, cleaned transcript",Passage example pool,506.0,,,,results,setup.tsv
+Setup,"G, sister-language orthography",Passage example pool,138.0,,,,results,setup.tsv
+Setup,A,Verse example pool,9100.0,,,,results,setup.tsv
+Setup,B,Verse example pool,3591.0,,,,results,setup.tsv
+Setup,C,Verse example pool,9826.0,,,,results,setup.tsv
+Setup,D,Verse example pool,5498.0,,,,results,setup.tsv
+Setup,E,Verse example pool,5255.0,,,,results,setup.tsv
+Setup,"F, sister-language orthography",Verse example pool,7279.0,,,,results,setup.tsv
+Setup,"F, cleaned transcript",Verse example pool,6823.0,,,,results,setup.tsv
+Setup,"G, sister-language orthography",Verse example pool,2601.0,,,,results,setup.tsv
+Setup,"F, sister-language orthography",Reference words found in training text (%),70.0,,,,results,setup.tsv
+Setup,"F, cleaned transcript",Reference words found in training text (%),86.0,,,,results,setup.tsv
+Setup,"G, sister-language orthography",Reference words found in training text (%),47.0,,,,results,setup.tsv

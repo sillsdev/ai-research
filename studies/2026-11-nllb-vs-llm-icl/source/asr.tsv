@@ -1,0 +1,9 @@
+asr	script	training	training_clips	CER
+A	Latin	Matthew 1–10		5.5
+B	Latin	Luke 1–17		11.0
+C	non-Latin	91 Old Testament chapters		1.9
+D	Latin	Matthew		2.7
+E	non-Latin	Matthew		5.3
+F, sister-language orthography	Latin	none		9.4
+F, cleaned transcript	Latin	Mark 1–10	407	5.8
+G, sister-language orthography	Latin	none		
