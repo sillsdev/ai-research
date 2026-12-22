@@ -29,13 +29,13 @@ How much OBT translation data is necessary for AI drafting to be useful? Most OB
 
 1. **Speech recognition.** An ASR model (MMS) was trained on human transcriptions of the first 10 chapters of Matthew, and then transcribed the project's recordings of the other books.
 2. **Verse segmentation.** The ASR outputs passage-level transcriptions, so silnlp's verse segmentation algorithm is used to noisily split the passages into verses.
-3. **Machine translation.** NLLB-200 was fine-tuned with silnlp on the verse-segmented ASR output.
+3. **Machine translation.** NLLB-200 was fine-tuned with silnlp on the verse-segmented ASR output, so the Matthew settings train on Matthew 1-10 and 17-28.
 
 Each experiment differs only in which books the MT model trained on.
 
 ## How it was tested
 
-Every model was scored on **Matthew 11-16 (17 passages)** against the translation team's transcription. The score is **chrF3**, computed over whole passages.
+Every model was scored on **Matthew 11-16 (17 passages)** against the translation team's transcription. None of these passages were used to train the ASR or MT models. The score is **chrF3**, computed over whole passages.
 
 ## Results
 
