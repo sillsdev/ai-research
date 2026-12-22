@@ -94,7 +94,7 @@ Examples are chosen by text similarity (TF-IDF) with a coverage-aware step that 
 
 Each method drafts from the team's source text, a published Bible in a language of wider communication, into the OBT language. Each method's draft of every held-out passage is scored against the human translation with **chrF3**.
 
-No verse from a test chapter appears in any ICL example pool. NLLB is fine-tuned on the same verses as the verse-level example pool. For Languages A and C, the test chapters were part of the ASR training data, but the translation methods never see their text.
+No verse from a test chapter appears in any ICL example pool. NLLB is fine-tuned on the same verses as the verse-level example pool. For Language C, the test chapters were part of the ASR training data, but the translation methods never see their text.
 
 ```{python}
 #| echo: false
