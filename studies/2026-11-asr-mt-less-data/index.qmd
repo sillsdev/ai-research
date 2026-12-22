@@ -1,0 +1,77 @@
+---
+title: "How much data is necessary for AI drafting for OBT projects?"
+description: "AI drafting for an oral Bible translation (OBT) project (speech recognition, then machine translation) is feasible for a project with only Matthew completed (chrF3 64). Training on the New Testament except Luke raises the chrF3 score to 66.7."
+date: 2026-11-10
+author: Laura Burdick
+harness: none
+categories: [oral Bible translation, machine translation, speech recognition]
+---
+
+```{python}
+from research_site import Study
+
+study = Study()
+```
+
+## Summary
+
+- AI drafting for oral Bible translation (OBT) projects transcribes the existing audio using an automatic speech recognition (ASR) model, and then fine-tunes a machine translation (MT) model to draft the next books.
+- With ten chapters of human transcription (in Matthew) and a completed translation of Matthew, the pipeline drafts Matthew 11-16 with a passage-level chrF3 score of 64.0.
+- Adding books gives a small rise, within what one run on 17 passages can show. Matthew, Mark, and Acts reach **65.6**, and the New Testament except Luke gets **66.7**.
+- Mark alone (63.6) is nearly as good as Matthew alone, while Acts alone (60.6) and Romans alone (56.3) are clearly lower.
+- **Conclusion:** chrF3 near 64 with one gospel translated suggests AI drafting could be useful for OBT projects even at an early stage; whether teams find these drafts useful was not measured.
+
+## The question
+
+How much OBT translation data is necessary for AI drafting to be useful? Most OBT projects are early in their New Testament draft, so they don't have a lot of translation data to work with.
+
+## The pipeline
+
+1. **Speech recognition.** An ASR model (MMS) was trained on human transcriptions of the first 10 chapters of Matthew, and then transcribed the project's recordings of the other books.
+2. **Verse segmentation.** The ASR outputs passage-level transcriptions, so silnlp's verse segmentation algorithm splits the passages into verses; the boundaries it finds are approximate.
+3. **Machine translation.** NLLB-200 was fine-tuned with silnlp on the verse-segmented ASR output, aligned verse by verse with a published Bible in a related language, so the Matthew settings train on Matthew 1-10 and 17-28. To draft, the fine-tuned model translates Matthew 11-16 from that published Bible.
+
+Each experiment differs only in which books the MT model trained on.
+
+## How it was tested
+
+Every model was scored on **Matthew 11-16 (17 passages)** against the translation team's transcription. None of these passages were used to train the ASR or MT models. The score is **chrF3**, computed over whole passages.
+
+## Results
+
+```{python}
+#| renderings: [light, dark]
+study.dot_chart(
+    "chrF3",
+    x_title="Passage-level chrF3 on Matthew 11-16",
+    x_range=(50, 70),
+)
+```
+
+```{python}
+study.table(digits=1, intervals=False, measure_column=False, group_title="MT training books")
+```
+
+- **One gospel is enough to start.** Matthew alone gives 64.0. Mark alone gives a comparable score of 63.6.
+- **More data gives a small rise.** Matthew and Acts reach 64.6, adding Mark gets 65.6, and the New Testament except Luke gets 66.7. Adding Romans to Matthew, Mark and Acts did not help (65.3 against 65.6), and adding Philippians and Colossians instead gave 65.8.
+- **Non-gospel books alone are weaker.** Acts alone (60.6) and Romans alone (56.3) trail the gospels by 3 to 8 points.
+
+## Limitations
+
+- **One run and 17 passages per setting.** There are no confidence intervals and no repeated runs, so small differences between settings are not established.
+- **One language pair and one test passage range.** The results describe one project's language, tested on Matthew 11-16. Because the test passages are from Matthew, training data from another gospel is more relevant than training data from Acts or the epistles. Another language, or the Old Testament, may behave differently.
+- **A score is not a judgment of quality.** Whether a chrF3 score of 64 to 67 makes a draft useful to a translation team was not measured here.
+
+## Next steps
+
+- **Score a whole New Testament draft.** Producing a whole New Testament from little data is the end goal, so a follow-up should score drafts of every book, varying the training data. This needs a project with a complete New Testament to score against.
+
+## Reproducing this
+
+The results come from:
+
+```{python}
+study.provenance()
+```
+
+This page's data is in [`data/metrics.csv`](data/metrics.csv).
